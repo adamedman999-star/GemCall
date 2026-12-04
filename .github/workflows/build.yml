@@ -28,13 +28,15 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          SETTINGS_FILE=$(find . -name 'settings.gradle.kts' | head -n 1)
-          if [ -z "$SETTINGS_FILE" ]; then
-            ZIP_FILE=$(find . -maxdepth 2 -name '*.zip' | head -n 1)
-            if [ -n "$ZIP_FILE" ]; then
-              echo "Распаковка $ZIP_FILE..."
-              unzip -q "$ZIP_FILE" -d _unpacked
-              SETTINGS_FILE=$(find _unpacked -name 'settings.gradle.kts' | head -n 1)
-            fi
-          fi
-          if [ -z "$SETTINGS_FILE"
+          unzip -o -q GemCall.zip -d _src
+          PROJECT_DIR=$(dirname "$(find _src -name 'settings.gradle.kts' | head -n 1)")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          cd "$PROJECT_DIR" && gradle assembleDebug --stacktrace
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GemCall-debug-apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
